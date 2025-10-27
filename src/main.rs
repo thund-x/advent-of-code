@@ -53,7 +53,7 @@ fn main() -> eyre::Result<()> {
     let input = std::fs::read_to_string(
         cli.input_file
             .clone()
-            .unwrap_or_else(|| format!("inputs/{}/{}.txt", cli.year, cli.day).into()),
+            .unwrap_or_else(|| format!("inputs/{}/{:02}.txt", cli.year, cli.day).into()),
     )
     .context("read input file")?;
 

@@ -11,7 +11,7 @@ macro_rules! import_days {
         $(pub mod $mod;)+
 
         pub fn select_solution(year: u16, day: u8) -> Option<($crate::utils::Solution, $crate::utils::Solution)> {
-            match format!("_{year}_{day}") {
+            match format!("_{year}_{day:02}") {
                 $( x if x == stringify!($mod) => Some(($mod::part1, $mod::part2)), )+
                 _ => None,
             }
