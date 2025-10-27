@@ -1,0 +1,21 @@
+[package]
+edition = "2024"
+name = "aoc"
+publish = false
+version = "0.1.0"
+
+[dependencies]
+clap = { version = "4.5.50", features = ["derive"] }
+color-eyre = "0.6.5"
+crossbeam = { version = "0.8.4", features = ["crossbeam-channel"] }
+easybench = "1.1.1"
+eyre = "0.6.12"
+rayon = "1.11.0"
+tracing = "0.1.40"
+tracing-subscriber = { version = "0.3.18", features = [
+    "parking_lot",
+    "tracing-log",
+] }
+
+[profile.dev]
+opt-level = 2
