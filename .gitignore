@@ -2,3 +2,6 @@
 /inputs
 
 !/inputs/answers.example.txt
+
+perf.data*
+flamegraph.svg

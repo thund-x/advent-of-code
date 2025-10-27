@@ -31,7 +31,7 @@ pub fn parse_answers_file() -> eyre::Result<ExpectedAnswers> {
                 .split_once('/')
                 .and_then(|(y, d)| Some((y.parse().ok()?, d.parse().ok()?)))?;
             let first = parts.next()?.parse().ok()?;
-            let second = parts.next()?.parse().ok();
+            let second = parts.next().and_then(|p| p.parse().ok());
 
             Some((y_d, (first, second)))
         })

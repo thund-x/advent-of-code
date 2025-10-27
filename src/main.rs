@@ -56,6 +56,14 @@ fn main() -> eyre::Result<()> {
             .clone()
             .unwrap_or_else(|| format!("inputs/{}/{:02}.txt", cli.year, cli.day).into()),
     )
+    .map(|mut s| {
+        if &s[s.len() - 1..s.len()] != "\n" {
+            // Ensure our input ends with a trailing newline.
+            s.push('\n');
+        }
+
+        s
+    })
     .context("read input file")?;
 
     let (expected_pt1, expected_pt2) = answers
@@ -85,7 +93,6 @@ fn run_single_part(cli: &Cli, input: &str, f: Solution, part: u8, expected: Opti
         }
         Some(expected) if expected != answer => {
             warn!("{pretty_loc} results: {} != {}", answer.bold(), expected.dimmed());
-            return; // There's no reason to run a benchmark of a broken algorithm.
         }
         _ => info!("{pretty_loc} results: {}", answer.bold()),
     }
