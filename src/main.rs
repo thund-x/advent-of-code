@@ -29,6 +29,7 @@ pub struct Cli {
 
     #[arg(short, long, default_value_t = false)]
     bench: bool,
+    #[arg(short, long)]
     input_file: Option<PathBuf>,
 }
 

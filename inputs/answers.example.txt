@@ -1,10 +1,13 @@
 # The file contains the answers of a problem, separated by a newline.
-# The first part is required, whereas the second part is optional.
-#
 # Each line has the following structure:
 #
 #   YEAR/DAY PART-1-ANSWER PART-2-ANSWER
 #
+# Part one is required, whereas part two is optional.
 # All invalid lines and lines starting with '#' are silently ignored.
+#
+# Since you are already reading this file, I thought to also mention
+# that an input file is stored in "{YEAR}/{PAD_LEFT(DAY, '0')}.txt".
+# You may override this with the --input-file/-i option of the program.
 
 2020/1 100 19
