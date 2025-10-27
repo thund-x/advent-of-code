@@ -1,3 +1,6 @@
+#![feature(portable_simd, core_intrinsics)]
+#![allow(internal_features)]
+
 #[macro_use]
 extern crate tracing;
 
@@ -7,6 +10,7 @@ pub(crate) mod utils;
 use std::path::PathBuf;
 
 use clap::Parser;
+use color_eyre::Section;
 use color_eyre::config::HookBuilder;
 use color_eyre::owo_colors::OwoColorize as _;
 use eyre::Context as _;
@@ -32,8 +36,20 @@ fn main() -> eyre::Result<()> {
     install_helpers()?;
 
     let cli = Cli::parse();
-
     let answers = crate::utils::parse_answers_file()?;
+    let (pt1, pt2) = select_solution(cli.year, cli.day)
+        .context("year/day problem doesn't exist")
+        .with_suggestion(|| {
+            format!(
+                "Available problems: {}",
+                answers
+                    .keys()
+                    .map(|(y, d)| format!("{y}/{d:02}"))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )
+        })?;
+
     let input = std::fs::read_to_string(
         cli.input_file
             .clone()
@@ -41,7 +57,6 @@ fn main() -> eyre::Result<()> {
     )
     .context("read input file")?;
 
-    let (pt1, pt2) = select_solution(cli.year, cli.day).context("year/day problem doesn't exist")?;
     let (expected_pt1, expected_pt2) = answers
         .get(&(cli.year, cli.day))
         .map(|(a, b)| (Some(*a), *b))
@@ -59,20 +74,23 @@ fn main() -> eyre::Result<()> {
 }
 
 fn run_single_part(cli: &Cli, input: &str, f: Solution, part: u8, expected: Option<i64>) {
-    info!("Running solution of {}/{}#part{part}...", cli.year, cli.day);
+    let pretty_loc = format!("{}::{}::part{part}", cli.year, cli.day);
+    info!("Running {}", pretty_loc.bold());
     let answer = f(input);
 
     match expected {
-        Some(expected) if expected == answer => info!(answer = %answer.bold(), expected = %expected.dimmed(), "\t┗ "),
+        Some(expected) if expected == answer => {
+            info!("{pretty_loc} results: {} == {}", answer.bold(), expected.dimmed());
+        }
         Some(expected) if expected != answer => {
-            warn!(answer = %answer.bold(), expected = %expected.dimmed(), "\t┗ ");
+            warn!("{pretty_loc} results: {} != {}", answer.bold(), expected.dimmed());
             return; // There's no reason to run a benchmark of a broken algorithm.
         }
-        _ => info!(answer = %answer.bold(), "\t┗ "),
+        _ => info!("{pretty_loc} results: {}", answer.bold()),
     }
 
     if cli.bench {
-        info!("\t┗ Benchmark results: {}", easybench::bench(|| f(input)));
+        debug!("{pretty_loc} benchmark: {}", easybench::bench(|| f(input)));
     }
 }
 
@@ -81,12 +99,7 @@ fn install_helpers() -> eyre::Result<()> {
 
     eyre_hook.install()?;
     tracing_subscriber::registry()
-        .with(
-            tracing_subscriber::fmt::layer()
-                .with_writer(std::io::stderr)
-                .without_time()
-                .with_ansi(true),
-        )
+        .with(tracing_subscriber::fmt::layer().with_writer(std::io::stderr))
         .init();
 
     let default_panic = std::panic::take_hook();

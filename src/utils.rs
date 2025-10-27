@@ -23,7 +23,7 @@ pub fn parse_answers_file() -> eyre::Result<ExpectedAnswers> {
     Ok(std::fs::read_to_string(ANSWERS_FILE_PATH)?
         .lines()
         .map(|l| l.trim())
-        .filter(|l| l.starts_with('#'))
+        .filter(|l| !l.starts_with('#'))
         .filter_map(|l| {
             let mut parts = l.split_whitespace();
             let y_d = parts

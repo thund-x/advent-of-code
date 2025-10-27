@@ -5,14 +5,19 @@ publish = false
 version = "0.1.0"
 
 [dependencies]
+ahash = "0.8.12"
+arrayvec = "0.7.6"
+atoi_simd = "0.16.1"
 clap = { version = "4.5.50", features = ["derive"] }
 color-eyre = "0.6.5"
 crossbeam = { version = "0.8.4", features = ["crossbeam-channel"] }
 easybench = "1.1.1"
 eyre = "0.6.12"
+memchr = "2.7.6"
 rayon = "1.11.0"
 tracing = "0.1.40"
-tracing-subscriber = { version = "0.3.18", features = [
+# Can't update to 0.3 because of https://github.com/tokio-rs/tracing/issues/3378
+tracing-subscriber = { version = "0.2.*", features = [
     "parking_lot",
     "tracing-log",
 ] }
