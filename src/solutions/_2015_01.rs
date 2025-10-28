@@ -1,32 +1,40 @@
+use std::arch::x86_64::_MM_CMPINT_EQ;
+use std::arch::x86_64::_mm512_cmp_epu8_mask;
+use std::simd::u8x64;
+
 pub fn part1(input: &str) -> i64 {
-    let input = input.as_bytes();
     // Remove trailing newline, leaving us only with "(", and ")"
-    let input = &input[..input.len() - 1];
+    let input = &input.as_bytes()[..input.len() - 1];
+    let (prefix, middle, suffix) = input.as_simd::<{ 512 / 8 }>();
     let mut floor = 0;
 
-    let (chunks, rest) = input.as_chunks::<64>();
+    floor += naive_counter(prefix);
+    floor += middle
+        .iter()
+        .map(|chunk| {
+            let mask = unsafe { _mm512_cmp_epu8_mask::<_MM_CMPINT_EQ>((*chunk).into(), u8x64::splat(b'(').into()) };
 
-    for chunk in chunks {
-        let mut paren = 0_u64;
+            mask.count_ones() as i64 - (u64::BITS - mask.count_ones()) as i64
+        })
+        .sum::<i64>();
+    floor += naive_counter(suffix);
 
-        #[allow(clippy::needless_range_loop)]
-        for idx in 0..chunk.len() {
-            paren |= ((chunk[idx] & 0b1) as u64) << idx;
+    return floor;
+
+    #[inline(always)]
+    fn naive_counter(input: &[u8]) -> i64 {
+        let mut counter = 0;
+
+        for b in input {
+            match b {
+                b'(' => counter += 1,
+                b')' => counter -= 1,
+                _ => {}
+            }
         }
 
-        floor += paren.count_zeros() as i64;
-        floor -= paren.count_ones() as i64;
+        counter
     }
-
-    for b in rest {
-        match b {
-            b'(' => floor += 1,
-            b')' => floor -= 1,
-            _ => {}
-        }
-    }
-
-    floor
 }
 
 pub fn part2(input: &str) -> i64 {
