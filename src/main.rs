@@ -1,4 +1,4 @@
-#![feature(portable_simd, core_intrinsics)]
+#![feature(portable_simd, core_intrinsics, iter_array_chunks)]
 #![allow(internal_features)]
 
 #[macro_use]
@@ -83,7 +83,7 @@ fn main() -> eyre::Result<()> {
 }
 
 fn run_single_part(cli: &Cli, input: &str, f: Solution, part: u8, expected: Option<i64>) {
-    let pretty_loc = format!("{}::{}::part{part}", cli.year, cli.day);
+    let pretty_loc = format!("{}::{:02}::part{part}", cli.year, cli.day);
     info!("Running {}", pretty_loc.bold());
     let answer = f(input);
 
