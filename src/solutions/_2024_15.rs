@@ -102,13 +102,7 @@ pub fn part2(_input: &str) -> i64 {
     0
 }
 
-fn print_map(
-    Map {
-        walls,
-        boxes,
-        robot,
-    }: &Map,
-) {
+fn print_map(Map { walls, boxes, robot }: &Map) {
     for y in 0..MAP_HEIGHT {
         for x in 0..MAP_WIDTH {
             print!(
@@ -174,10 +168,8 @@ fn read_map(input: &mut &[u8]) -> Map {
         let mask = (1 << (zeros + ones)) - 1;
         let robot_mask = unsafe { _mm512_cmpeq_epu8_mask(chunk, u8x64::splat(b'@').into()) } & mask;
 
-        map.walls[map_y] =
-            unsafe { _mm512_cmpeq_epu8_mask(chunk, u8x64::splat(b'#').into()) } & mask;
-        map.boxes[map_y] =
-            unsafe { _mm512_cmpeq_epu8_mask(chunk, u8x64::splat(b'O').into()) } & mask;
+        map.walls[map_y] = unsafe { _mm512_cmpeq_epu8_mask(chunk, u8x64::splat(b'#').into()) } & mask;
+        map.boxes[map_y] = unsafe { _mm512_cmpeq_epu8_mask(chunk, u8x64::splat(b'O').into()) } & mask;
 
         if robot_mask != 0 {
             map.robot.x = robot_mask.trailing_zeros() as u16;
@@ -221,10 +213,7 @@ fn read_moves(input: &[u8], mut on_move: impl FnMut(Move)) {
             }
         }
 
-        on_move(Move {
-            direction: ch,
-            times,
-        });
+        on_move(Move { direction: ch, times });
 
         if c.is_none() {
             break;
