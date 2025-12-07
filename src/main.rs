@@ -1,4 +1,4 @@
-#![feature(portable_simd, core_intrinsics, iter_array_chunks)]
+#![feature(portable_simd, core_intrinsics, iter_array_chunks, likely_unlikely)]
 #![allow(internal_features)]
 
 #[macro_use]
