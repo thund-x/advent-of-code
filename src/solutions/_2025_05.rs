@@ -34,7 +34,7 @@ pub fn part1(input: &str) -> i64 {
 
     loop {
         let Ok((id, off)) = atoi_simd::parse_any::<u64>(input) else {
-            break count;
+            return count;
         };
 
         debug_assert_eq!(input[off], b'\n');
@@ -50,6 +50,43 @@ pub fn part1(input: &str) -> i64 {
     }
 }
 
-pub fn part2(_input: &str) -> i64 {
-    0
+pub fn part2(input: &str) -> i64 {
+    let mut pairs = ArrayVec::<_, { 1 << 8 }>::new();
+    let mut input = input.as_bytes();
+    let mut count = 0;
+
+    loop {
+        let (start, off) = atoi_simd::parse_any::<u64>(input).unwrap();
+        debug_assert_eq!(input[off], b'-');
+        input = &input[off + 1..]; // Skip '-'
+
+        let (end, off) = atoi_simd::parse_any::<u64>(input).unwrap();
+        debug_assert_eq!(input[off], b'\n');
+        input = &input[off + 1..]; // Skip '\n'
+
+        pairs.push((start, end));
+
+        if input[0] == b'\n' {
+            break;
+        }
+    }
+
+    pairs.sort_unstable_by(|a, b| a.0.cmp(&b.0));
+
+    for i in 1..pairs.len() {
+        let (p_start, p_end) = pairs[i - 1];
+        let (start, end) = &mut pairs[i];
+
+        if *start <= p_end {
+            // Merge two overlapping intervals
+            *end = (*end).max(p_end);
+            *start = p_start;
+        } else {
+            // Found new non-overlapping interval
+            count += p_end - p_start + 1;
+        }
+    }
+
+    count += pairs[pairs.len() - 1].1 - pairs[pairs.len() - 1].0 + 1;
+    count as i64
 }
